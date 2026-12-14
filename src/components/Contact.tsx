@@ -1,9 +1,10 @@
 import { useRef } from 'react'
-import { profile } from '../data/profile'
+import { usePortfolioProfile } from '../hooks/usePortfolioData'
 import { useSectionReveal } from '../hooks/useSectionReveal'
 
 export default function Contact() {
   const rootRef = useRef<HTMLElement>(null)
+  const profile = usePortfolioProfile()
   useSectionReveal(rootRef)
 
   const email = profile.email.trim()

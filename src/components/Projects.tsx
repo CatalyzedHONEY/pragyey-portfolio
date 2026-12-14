@@ -37,8 +37,8 @@ function ProjectCover({
 
 export default function Projects() {
   const rootRef = useRef<HTMLElement>(null)
-  const projects = useProjects()
-  useSectionReveal(rootRef)
+  const { projects, settled } = useProjects()
+  useSectionReveal(rootRef, settled ? projects.length + 100 : 0)
 
   return (
     <section
@@ -108,7 +108,7 @@ export default function Projects() {
                     {project.title}
                   </h3>
 
-                  <p className="mt-6 max-w-md text-sm leading-7 text-white/60">
+                  <p className="mt-6 max-w-md whitespace-pre-line text-sm leading-7 text-white/60">
                     {project.description}
                   </p>
 

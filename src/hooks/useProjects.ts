@@ -1,79 +1,69 @@
 
 import { useEffect, useState } from 'react'
-import { sanityClient } from '../lib/sanity'
 import { projects as fallbackProjects, type Project } from '../data/projects'
-import { urlFor } from '../lib/sanity'
+import { safeHttpUrl } from '../lib/formatDate'
+import { getProjects, type SanityProject } from '../lib/queries'
+import { safeImageUrl } from '../lib/sanity'
 
-interface SanityProject {
-  _id: string
-  title: string
-  shortDescription?: string
-  description?: Array<{
-    _type: string
-    children?: Array<{ text?: string }>
-  }> | string
-  coverImage?: {
-    asset?: {
-      _ref: string
-    }
+function extractDescription(item: SanityProject) {
+  if (typeof item.description === 'string') {
+    const trimmed = item.description.trim()
+    if (trimmed) return trimmed
+  } else if (Array.isArray(item.description)) {
+    const paragraphs = item.description
+      .map((block) =>
+        (block.children?.map((child) => child.text ?? '').join('') ?? '').trim(),
+      )
+      .filter(Boolean)
+
+    if (paragraphs.length > 0) return paragraphs.join('\n\n')
   }
-  technologies?: string[]
-  githubUrl?: string
-  liveDemoUrl?: string
-  status?: string
+
+  return item.shortDescription?.trim() || ''
+}
+
+function mapProject(item: SanityProject): Project | null {
+  const title = item.title?.trim() ?? ''
+  if (!title) return null
+
+  const technologies = (item.technologies ?? [])
+    .filter((tech): tech is string => typeof tech === 'string')
+    .map((tech) => tech.trim())
+    .filter(Boolean)
+
+  return {
+    id: item._id,
+    title,
+    description: extractDescription(item),
+    coverImage: safeImageUrl(item.coverImage, 1200) || '',
+    technologies,
+    github: safeHttpUrl(item.githubUrl) ?? '',
+    liveDemo: safeHttpUrl(item.liveDemoUrl) ?? '',
+    status: item.status?.trim() || 'Status to be verified.',
+  }
 }
 
 export function useProjects() {
   const [projects, setProjects] = useState<Project[]>(fallbackProjects)
+  const [settled, setSettled] = useState(false)
 
   useEffect(() => {
     let active = true
 
-    sanityClient
-      .fetch<SanityProject[]>(`
-        *[_type == "project"] | order(order asc) {
-          _id,
-          title,
-          shortDescription,
-          description,
-          coverImage,
-          technologies,
-          githubUrl,
-          liveDemoUrl,
-          status
-        }
-      `)
+    getProjects()
       .then((data) => {
-        if (!active || !data || data.length === 0) return
+        if (!active) return
 
-        const mappedProjects: Project[] = data.map((item) => {
-          const description =
-            typeof item.description === 'string'
-              ? item.description
-              : item.description
-                  ?.flatMap((block) =>
-                    block.children?.map((child) => child.text ?? '') ?? [],
-                  )
-                  .join(' ') ?? item.shortDescription ?? ''
+        const mappedProjects = (data ?? [])
+          .map(mapProject)
+          .filter((item): item is Project => item !== null)
 
-          return {
-            id: item._id,
-            title: item.title,
-            description,
-            coverImage: item.coverImage
-              ? urlFor(item.coverImage).width(1200).url()
-              : '',
-            technologies: item.technologies ?? [],
-            github: item.githubUrl ?? '',
-            liveDemo: item.liveDemoUrl ?? '',
-            status: item.status ?? 'Status to be verified.',
-          }
-        })
-
-        setProjects(mappedProjects)
+        if (mappedProjects.length > 0) setProjects(mappedProjects)
+        setSettled(true)
       })
       .catch((error) => {
         console.error('Unable to load Sanity projects:', error)
+        if (active) setSettled(true)
       })
 
     return () => {
@@ -81,5 +71,5 @@ export function useProjects() {
     }
   }, [])
 
-  return projects
+  return { projects, settled }
 }

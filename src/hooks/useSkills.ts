@@ -1,43 +1,49 @@
 
 import { useEffect, useState } from 'react'
-import { sanityClient } from '../lib/sanity'
-
 import type { SkillCategory } from '../data/skills'
+import { getSkills } from '../lib/queries'
 
-interface SanitySkill {
-  name: string
-  category: string
-  order?: number
+const CATEGORY_LABELS: Record<string, string> = {
+  languages: 'Programming Languages',
+  frontend: 'Frontend',
+  backend: 'Backend',
+  'ai-ml': 'AI / ML',
+  tools: 'Tools',
+  other: 'Other',
+}
+
+function formatCategoryLabel(raw: string | undefined) {
+  const key = raw?.trim()
+  if (!key) return 'General'
+  return CATEGORY_LABELS[key] || key
 }
 
 export function useSkills() {
   const [skills, setSkills] = useState<SkillCategory[]>([])
+  const [settled, setSettled] = useState(false)
 
   useEffect(() => {
     let active = true
 
-    sanityClient
-      .fetch<SanitySkill[]>(`
-        *[_type == "skill"] | order(order asc) {
-          name,
-          category,
-          order
-        }
-      `)
+    getSkills()
       .then((data) => {
-        if (!active || !data) return
+        if (!active) return
 
-        const grouped = data.reduce<SkillCategory[]>((result, skill) => {
-          const existing = result.find(
-            (item) => item.category === skill.category,
-          )
+        const grouped = (data ?? []).reduce<SkillCategory[]>((result, skill) => {
+          const name = skill.name?.trim()
+          if (!name) return result
+
+          const category = formatCategoryLabel(skill.category)
+          const existing = result.find((item) => item.category === category)
 
           if (existing) {
-            existing.skills.push(skill.name)
+            if (!existing.skills.includes(name)) {
+              existing.skills.push(name)
+            }
           } else {
             result.push({
-              category: skill.category,
-              skills: [skill.name],
+              category,
+              skills: [name],
             })
           }
 
@@ -45,9 +51,11 @@ export function useSkills() {
         }, [])
 
         setSkills(grouped)
+        setSettled(true)
       })
       .catch((error) => {
         console.error('Unable to load Sanity skills:', error)
+        if (active) setSettled(true)
       })
 
     return () => {
@@ -55,5 +63,5 @@ export function useSkills() {
     }
   }, [])
 
-  return skills
+  return { skills, settled }
 }

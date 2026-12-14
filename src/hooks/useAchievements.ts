@@ -5,17 +5,7 @@ import {
 } from '../data/achievements'
 import { formatSanityDate, safeHttpUrl } from '../lib/formatDate'
 import { getAchievements, type SanityAchievement } from '../lib/queries'
-import { urlFor } from '../lib/sanity'
-
-function certificateUrl(image: SanityAchievement['certificateImage']) {
-  if (!image?.asset?._ref) return undefined
-
-  try {
-    return urlFor(image).width(960).url()
-  } catch {
-    return undefined
-  }
-}
+import { safeImageUrl } from '../lib/sanity'
 
 function mapAchievement(item: SanityAchievement): Achievement | null {
   const title = item.title?.trim() ?? ''
@@ -28,7 +18,7 @@ function mapAchievement(item: SanityAchievement): Achievement | null {
     date: formatSanityDate(item.date),
     description: item.description?.trim() || undefined,
     credentialUrl: safeHttpUrl(item.credentialUrl),
-    certificateImage: certificateUrl(item.certificateImage),
+    certificateImage: safeImageUrl(item.certificateImage, 960),
   }
 }
 

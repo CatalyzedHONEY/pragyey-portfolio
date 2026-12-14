@@ -31,23 +31,25 @@ function mapEducation(item: SanityEducation): Education | null {
 
 export function useEducation() {
   const [entries, setEntries] = useState<Education[]>(fallbackEducation)
+  const [settled, setSettled] = useState(false)
 
   useEffect(() => {
     let active = true
 
     getEducation()
       .then((data) => {
-        if (!active || !data || data.length === 0) return
+        if (!active) return
 
-        const mapped = data
+        const mapped = (data ?? [])
           .map(mapEducation)
           .filter((item): item is Education => item !== null)
 
-        if (mapped.length === 0) return
-        setEntries(mapped)
+        if (mapped.length > 0) setEntries(mapped)
+        setSettled(true)
       })
       .catch((error) => {
         console.error('Unable to load Sanity education:', error)
+        if (active) setSettled(true)
       })
 
     return () => {
@@ -55,5 +57,5 @@ export function useEducation() {
     }
   }, [])
 
-  return entries
+  return { entries, settled }
 }

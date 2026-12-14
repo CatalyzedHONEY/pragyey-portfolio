@@ -1,4 +1,4 @@
-import { profile } from '../data/profile'
+import { usePortfolioProfile } from '../hooks/usePortfolioData'
 
 const navLinks = [
   { label: 'Home', href: '#home' },
@@ -12,6 +12,7 @@ const navLinks = [
 ]
 
 export default function Footer() {
+  const profile = usePortfolioProfile()
   const year = new Date().getFullYear()
 
   const professionalLinks = [
@@ -90,7 +91,7 @@ export default function Footer() {
 
         <div className="flex flex-col gap-4 pt-8 md:flex-row md:items-center md:justify-between">
           <p className="text-xs uppercase tracking-[0.18em] text-white/40">
-            © {year} {profile.name}
+            © {year} {profile.fullName}
           </p>
           <p className="text-[10px] uppercase tracking-[0.28em] text-white/30">
             Mathematics × Technology × Intelligence

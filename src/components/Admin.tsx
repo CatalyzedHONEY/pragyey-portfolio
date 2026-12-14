@@ -1,24 +1,9 @@
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { sanityClient, urlFor } from '../lib/sanity'
-
-interface Profile {
-  fullName?: string
-  role?: string
-  tagline?: string
-  bio?: string
-  portrait?: {
-    asset?: {
-      _ref: string
-    }
-  }
-  email?: string
-  github?: string
-  linkedin?: string
-  location?: string
-  availability?: string
-}
+import { safeHttpUrl } from '../lib/formatDate'
+import { getProfile, type SanityProfile } from '../lib/queries'
+import { safeImageUrl } from '../lib/sanity'
 
 const studioUrl = (
   import.meta.env.VITE_SANITY_STUDIO_URL || 'https://pragyey-portfolio.sanity.studio'
@@ -58,49 +43,48 @@ const sections = [
 ]
 
 export default function Admin() {
-  const [profile, setProfile] = useState<Profile | null>(null)
+  const [profile, setProfile] = useState<SanityProfile | null>(null)
   const [loading, setLoading] = useState(true)
   const [connected, setConnected] = useState(false)
+
+  const fetchAdminProfile = useCallback(async () => {
+    try {
+      const data = await getProfile()
+      return { data, ok: true as const }
+    } catch (error) {
+      console.error('Unable to load admin profile:', error)
+      return { data: null, ok: false as const }
+    }
+  }, [])
 
   useEffect(() => {
     let active = true
 
-    sanityClient
-      .fetch<Profile | null>(`
-        *[_type == "profile"][0] {
-          fullName,
-          role,
-          tagline,
-          bio,
-          portrait,
-          email,
-          github,
-          linkedin,
-          location,
-          availability
-        }
-      `)
-      .then((data) => {
-        if (!active) return
-        setProfile(data)
-        setConnected(true)
-      })
-      .catch((error) => {
-        console.error('Unable to load admin profile:', error)
-        if (active) setConnected(false)
-      })
-      .finally(() => {
-        if (active) setLoading(false)
-      })
+    fetchAdminProfile().then((result) => {
+      if (!active) return
+      if (result.ok) setProfile(result.data)
+      setConnected(result.ok)
+      setLoading(false)
+    })
 
     return () => {
       active = false
     }
-  }, [])
+  }, [fetchAdminProfile])
 
-  const portraitUrl = profile?.portrait?.asset?._ref
-    ? urlFor(profile.portrait).width(180).height(180).url()
-    : '/images/profile.png'
+  async function handleRefresh() {
+    setLoading(true)
+    const result = await fetchAdminProfile()
+    if (result.ok) setProfile(result.data)
+    setConnected(result.ok)
+    setLoading(false)
+  }
+
+  const portraitUrl =
+    safeImageUrl(profile?.portrait, 180, 180) || '/images/profile.png'
+  const githubUrl = safeHttpUrl(profile?.github)
+  const linkedinUrl = safeHttpUrl(profile?.linkedin)
+  const resumeUrl = safeHttpUrl(profile?.resumeUrl)
 
   return (
     <main className="min-h-screen bg-[#101010] px-6 py-10 text-[#f3f0e9] md:px-12">
@@ -147,11 +131,22 @@ export default function Admin() {
             </h2>
           </div>
 
-          <span className="border border-white/10 px-4 py-2 text-xs">
-            <span className={connected ? 'text-green-400' : 'text-yellow-400'}>
-              ● {loading ? 'CONNECTING' : connected ? 'CMS CONNECTED' : 'CONNECTION ISSUE'}
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => void handleRefresh()}
+              disabled={loading}
+              className="border border-white/10 px-4 py-2 text-xs uppercase tracking-widest text-white/70 transition hover:border-white/30 hover:text-white disabled:opacity-50"
+            >
+              {loading ? 'Refreshing...' : 'Refresh ↻'}
+            </button>
+
+            <span className="border border-white/10 px-4 py-2 text-xs">
+              <span className={connected ? 'text-green-400' : 'text-yellow-400'}>
+                ● {loading ? 'CONNECTING' : connected ? 'CMS CONNECTED' : 'CONNECTION ISSUE'}
+              </span>
             </span>
-          </span>
+          </div>
         </section>
 
         {/* Profile overview */}
@@ -220,15 +215,36 @@ export default function Admin() {
           )}
 
           <div className="mt-5 flex flex-wrap gap-4 text-xs text-white/50">
-            {profile?.github && (
-              <a href={profile.github} target="_blank" rel="noreferrer">
+            {githubUrl && (
+              <a
+                href={githubUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="transition hover:text-white"
+              >
                 GitHub ↗
               </a>
             )}
 
-            {profile?.linkedin && (
-              <a href={profile.linkedin} target="_blank" rel="noreferrer">
+            {linkedinUrl && (
+              <a
+                href={linkedinUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="transition hover:text-white"
+              >
                 LinkedIn ↗
+              </a>
+            )}
+
+            {resumeUrl && (
+              <a
+                href={resumeUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="transition hover:text-white"
+              >
+                Resume ↗
               </a>
             )}
 

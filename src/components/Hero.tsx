@@ -7,7 +7,12 @@ export default function Hero() {
 
   const profile = usePortfolioProfile()
   const rootRef = useRef<HTMLElement>(null)
-  const lastNameLead = profile.lastName.split(' ')[0]
+  const nameWords = profile.fullName.trim().split(/\s+/).filter(Boolean)
+  const firstLine = nameWords[0] || profile.firstName
+  const middleLine =
+    nameWords.length > 2 ? nameWords.slice(1, -1).join(' ') : ''
+  const finalLine =
+    nameWords.length > 1 ? nameWords[nameWords.length - 1] : ''
 
   useLayoutEffect(() => {
     const root = rootRef.current
@@ -106,19 +111,27 @@ export default function Hero() {
           <h1 className="display-font text-[clamp(4rem,10vw,9rem)] leading-[0.85] tracking-tight">
             <span className="block overflow-hidden">
               <span data-hero="line" className="block">
-                {profile.firstName}
+                {firstLine}
+                {!middleLine && !finalLine && (
+                  <span className="text-[#e5232d]">.</span>
+                )}
               </span>
             </span>
-            <span className="block overflow-hidden">
-              <span data-hero="line" className="block">
-                {lastNameLead}
+            {middleLine && (
+              <span className="block overflow-hidden">
+                <span data-hero="line" className="block">
+                  {middleLine}
+                </span>
               </span>
-            </span>
-            <span className="block overflow-hidden">
-              <span data-hero="line" className="block">
-                GOUR<span className="text-[#e5232d]">.</span>
+            )}
+            {finalLine && (
+              <span className="block overflow-hidden">
+                <span data-hero="line" className="block">
+                  {finalLine}
+                  <span className="text-[#e5232d]">.</span>
+                </span>
               </span>
-            </span>
+            )}
           </h1>
 
           <p
@@ -173,7 +186,7 @@ export default function Hero() {
           <img
             data-hero="portrait"
             src={profile.portrait}
-            alt="Pragyey Kumar Gour"
+            alt={profile.fullName}
             className="relative z-10 max-h-[78vh] w-auto max-w-full object-contain object-bottom"
           />
         </div>

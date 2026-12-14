@@ -4,8 +4,8 @@ import { useSectionReveal } from '../hooks/useSectionReveal'
 
 export default function Education() {
   const rootRef = useRef<HTMLElement>(null)
-  const education = useEducation()
-  useSectionReveal(rootRef, education.length)
+  const { entries: education, settled } = useEducation()
+  useSectionReveal(rootRef, settled ? education.length + 100 : 0)
 
   return (
     <section

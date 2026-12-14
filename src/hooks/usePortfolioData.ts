@@ -1,90 +1,102 @@
 
-import { useEffect, useState } from 'react'
-import { sanityClient, urlFor } from '../lib/sanity'
+import { useEffect, useSyncExternalStore } from 'react'
 import { profile as fallbackProfile } from '../data/profile'
+import { safeHttpUrl } from '../lib/formatDate'
+import { getProfile, type SanityProfile } from '../lib/queries'
+import { safeImageUrl } from '../lib/sanity'
 
-export interface PortfolioProfile {
+export interface PortfolioProfileData {
   fullName: string
+  firstName: string
+  lastName: string
   role: string
   tagline: string
-  bio: string
-  portrait?: {
-    asset?: {
-      _ref: string
-    }
-  }
-  email?: string
-  github?: string
-  linkedin?: string
-  resume?: {
-    asset?: {
-      url?: string
-    }
+  introduction: string
+  portrait: string
+  email: string
+  github: string
+  linkedin: string
+  resume: string
+  location: string
+  availability: string
+}
+
+const defaultProfile: PortfolioProfileData = {
+  fullName: fallbackProfile.name,
+  firstName: fallbackProfile.firstName,
+  lastName: fallbackProfile.lastName,
+  role: fallbackProfile.role,
+  tagline: fallbackProfile.tagline,
+  introduction: fallbackProfile.introduction,
+  portrait: fallbackProfile.portrait,
+  email: fallbackProfile.email,
+  github: fallbackProfile.github,
+  linkedin: fallbackProfile.linkedin,
+  resume: fallbackProfile.resume,
+  location: '',
+  availability: '',
+}
+
+function mapProfile(
+  data: SanityProfile | null,
+  previous: PortfolioProfileData,
+): PortfolioProfileData {
+  if (!data) return previous
+
+  const fullName = data.fullName?.trim() || previous.fullName
+  const nameParts = fullName.split(/\s+/).filter(Boolean)
+
+  return {
+    fullName,
+    firstName: nameParts[0] || previous.firstName,
+    lastName: nameParts.slice(1).join(' ') || previous.lastName,
+    role: data.role?.trim() || previous.role,
+    tagline: data.tagline?.trim() || previous.tagline,
+    introduction: data.bio?.trim() || previous.introduction,
+    portrait: safeImageUrl(data.portrait, 900) || previous.portrait,
+    email: data.email?.trim() ?? previous.email,
+    github: safeHttpUrl(data.github) ?? '',
+    linkedin: safeHttpUrl(data.linkedin) ?? '',
+    resume: safeHttpUrl(data.resumeUrl) ?? '',
+    location: data.location?.trim() || '',
+    availability: data.availability?.trim() || '',
   }
 }
 
+let cachedProfile: PortfolioProfileData = defaultProfile
+let inflight: Promise<void> | null = null
+const listeners = new Set<() => void>()
+
+function subscribe(listener: () => void) {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+  }
+}
+
+function getSnapshot() {
+  return cachedProfile
+}
+
+function loadProfileOnce() {
+  if (inflight) return
+
+  inflight = getProfile()
+    .then((data) => {
+      cachedProfile = mapProfile(data, defaultProfile)
+      listeners.forEach((listener) => listener())
+    })
+    .catch((error) => {
+      console.error('Unable to load Sanity profile:', error)
+      inflight = null
+    })
+}
+
 export function usePortfolioProfile() {
-  const [profile, setProfile] = useState({
-    fullName: fallbackProfile.name,
-    firstName: fallbackProfile.firstName,
-    lastName: fallbackProfile.lastName,
-    role: fallbackProfile.role,
-    tagline: fallbackProfile.tagline,
-    introduction: fallbackProfile.introduction,
-    portrait: fallbackProfile.portrait,
-    email: fallbackProfile.email,
-    github: fallbackProfile.github,
-    linkedin: fallbackProfile.linkedin,
-    resume: fallbackProfile.resume,
-  })
+  const profile = useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
 
   useEffect(() => {
-    let active = true
-
-    sanityClient
-      .fetch<PortfolioProfile | null>(`
-        *[_type == "profile"][0] {
-          fullName,
-          role,
-          tagline,
-          bio,
-          portrait,
-          email,
-          github,
-          linkedin,
-          resume
-        }
-      `)
-      .then((data) => {
-        if (!active || !data) return
-
-        const nameParts = data.fullName?.trim().split(/\s+/) ?? []
-
-        setProfile((previous) => ({
-          ...previous,
-          fullName: data.fullName || previous.fullName,
-          firstName: nameParts[0] || previous.firstName,
-          lastName: nameParts.slice(1).join(' ') || previous.lastName,
-          role: data.role || previous.role,
-          tagline: data.tagline || previous.tagline,
-          introduction: data.bio || previous.introduction,
-
-          portrait: data.portrait?.asset?._ref
-            ? urlFor(data.portrait).width(900).url()
-            : previous.portrait,
-
-          email: data.email || previous.email,
-          github: data.github || previous.github,
-          linkedin: data.linkedin || previous.linkedin,
-        }))
-      })
-      .catch((error) => {
-        console.error('Unable to load Sanity profile:', error)
-      })
-
-    return () => {
-      active = false
-    }
+    loadProfileOnce()
   }, [])
 
   return profile

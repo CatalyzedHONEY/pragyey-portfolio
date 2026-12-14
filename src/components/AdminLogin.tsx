@@ -22,6 +22,15 @@ export default function AdminLogin() {
         body: JSON.stringify({ password }),
       })
 
+      const isJson = result.headers
+        .get('content-type')
+        ?.includes('application/json')
+
+      if (!isJson) {
+        setError('Authentication service is unavailable in this environment.')
+        return
+      }
+
       const data = await result.json()
 
       if (!result.ok) {

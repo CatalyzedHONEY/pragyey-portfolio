@@ -1,5 +1,5 @@
 import { useLayoutEffect, type RefObject } from 'react'
-import { gsap } from '../lib/gsap'
+import { gsap, ScrollTrigger } from '../lib/gsap'
 
 export function useSectionReveal(
   rootRef: RefObject<HTMLElement | null>,
@@ -8,6 +8,8 @@ export function useSectionReveal(
   useLayoutEffect(() => {
     const root = rootRef.current
     if (!root) return
+
+    let frameId = 0
 
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia()
@@ -75,6 +77,13 @@ export function useSectionReveal(
       })
     }, root)
 
-    return () => ctx.revert()
+    frameId = requestAnimationFrame(() => {
+      ScrollTrigger.refresh()
+    })
+
+    return () => {
+      cancelAnimationFrame(frameId)
+      ctx.revert()
+    }
   }, [rootRef, revision])
 }

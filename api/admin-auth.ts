@@ -22,6 +22,8 @@ export default {
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url)
 
+    const secureFlag = url.protocol === 'https:' ? '; Secure' : ''
+
     if (
       request.method === 'GET' &&
       url.searchParams.get('action') === 'logout'
@@ -32,7 +34,7 @@ export default {
           Location: '/admin-login',
           'Cache-Control': 'no-store',
           'Set-Cookie':
-            `${COOKIE_NAME}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`,
+            `${COOKIE_NAME}=; Path=/; HttpOnly${secureFlag}; SameSite=Strict; Max-Age=0`,
         },
       })
     }
@@ -111,7 +113,7 @@ export default {
       200,
       {
         'Set-Cookie':
-          `${COOKIE_NAME}=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${SESSION_DURATION}`,
+          `${COOKIE_NAME}=${token}; Path=/; HttpOnly${secureFlag}; SameSite=Strict; Max-Age=${SESSION_DURATION}`,
       },
     )
   },

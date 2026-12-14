@@ -1,5 +1,50 @@
 
-import { sanityClient } from './sanity'
+import { sanityClient, type SanityImage } from './sanity'
+
+export interface SanityProfile {
+  _id: string
+  fullName?: string
+  role?: string
+  tagline?: string
+  bio?: string
+  portrait?: SanityImage
+  email?: string
+  github?: string
+  linkedin?: string
+  resumeUrl?: string
+  location?: string
+  availability?: string
+}
+
+export interface SanityProject {
+  _id: string
+  title?: string
+  slug?: string
+  shortDescription?: string
+  description?:
+    | Array<{
+        _type?: string
+        children?: Array<{ text?: string }>
+      }>
+    | string
+  coverImage?: SanityImage
+  screenshots?: SanityImage[]
+  technologies?: string[]
+  githubUrl?: string
+  liveDemoUrl?: string
+  featured?: boolean
+  order?: number
+  status?: string
+}
+
+export interface SanitySkill {
+  _id: string
+  name?: string
+  category?: string
+  proficiency?: string
+  icon?: string
+  order?: number
+}
 
 export interface SanityEducation {
   _id: string
@@ -35,17 +80,14 @@ export interface SanityAchievement {
   date?: string
   description?: string
   credentialUrl?: string
-  certificateImage?: {
-    asset?: {
-      _ref?: string
-    }
-  }
+  certificateImage?: SanityImage
   order?: number
 }
 
 export async function getProfile() {
-  return sanityClient.fetch(`
-    *[_type == "profile"][0] {
+  return sanityClient.fetch<SanityProfile | null>(`
+    *[_type == "profile"] | order(_updatedAt desc)[0] {
+      _id,
       fullName,
       role,
       tagline,
@@ -54,7 +96,7 @@ export async function getProfile() {
       email,
       github,
       linkedin,
-      resume,
+      "resumeUrl": resume.asset->url,
       location,
       availability
     }
@@ -62,7 +104,7 @@ export async function getProfile() {
 }
 
 export async function getProjects() {
-  return sanityClient.fetch(`
+  return sanityClient.fetch<SanityProject[]>(`
     *[_type == "project"] | order(order asc) {
       _id,
       title,
@@ -82,7 +124,7 @@ export async function getProjects() {
 }
 
 export async function getSkills() {
-  return sanityClient.fetch(`
+  return sanityClient.fetch<SanitySkill[]>(`
     *[_type == "skill"] | order(order asc) {
       _id,
       name,
