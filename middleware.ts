@@ -31,7 +31,7 @@ export default function middleware(request: Request) {
     if (payload && signature && !extra) {
       try {
         const expected = createHmac('sha256', secret)
-          .update(payload)
+          .update(`admin-v1:${payload}`)
           .digest()
 
         const actual = Buffer.from(signature, 'base64url')
@@ -45,6 +45,7 @@ export default function middleware(request: Request) {
           )
 
           if (
+            session.scope === 'admin' &&
             typeof session.exp === 'number' &&
             session.exp > Math.floor(Date.now() / 1000)
           ) {

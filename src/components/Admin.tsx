@@ -246,7 +246,7 @@ export default function Admin() {
             <a
               href={`${studioUrl}/structure/profile`}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="border border-[#e5232d]/60 px-5 py-3 text-xs uppercase tracking-widest text-[#e5232d] transition hover:bg-[#e5232d] hover:text-white"
             >
               Edit profile ↗
@@ -264,7 +264,7 @@ export default function Admin() {
               <a
                 href={githubUrl}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="transition hover:text-white"
               >
                 GitHub ↗
@@ -275,7 +275,7 @@ export default function Admin() {
               <a
                 href={linkedinUrl}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="transition hover:text-white"
               >
                 LinkedIn ↗
@@ -286,7 +286,7 @@ export default function Admin() {
               <a
                 href={resumeUrl}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="transition hover:text-white"
               >
                 Resume ↗
@@ -317,7 +317,7 @@ export default function Admin() {
                 key={section.type}
                 href={`${studioUrl}/structure/${section.type}`}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="group border border-white/10 bg-white/[0.02] p-7 transition hover:border-[#e5232d]/60 hover:bg-white/[0.04]"
               >
                 <p className="text-xs tracking-widest text-[#d6ad54]">
@@ -358,7 +358,7 @@ export default function Admin() {
                 key={section.type}
                 href={`${studioUrl}/structure/${section.type}`}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="group border border-white/10 bg-white/[0.02] p-7 transition hover:border-[#8b5cf6]/70 hover:bg-white/[0.04]"
               >
                 <p className="text-xs tracking-widest text-[#8b5cf6]">

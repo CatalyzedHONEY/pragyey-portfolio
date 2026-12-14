@@ -3,6 +3,34 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 
 const COOKIE_NAME = 'pkg_admin_session'
 const SESSION_DURATION = 8 * 60 * 60
+const MAX_ATTEMPTS = 8
+const WINDOW_MS = 10 * 60 * 1000
+const attempts = new Map<string, { count: number; resetAt: number }>()
+
+function getClientIp(request: Request) {
+  return (
+    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+    request.headers.get('x-real-ip') ||
+    'unknown'
+  )
+}
+
+function isRateLimited(ip: string) {
+  const now = Date.now()
+  const entry = attempts.get(ip)
+  if (!entry || entry.resetAt <= now) return false
+  return entry.count >= MAX_ATTEMPTS
+}
+
+function recordFailure(ip: string) {
+  const now = Date.now()
+  const entry = attempts.get(ip)
+  if (!entry || entry.resetAt <= now) {
+    attempts.set(ip, { count: 1, resetAt: now + WINDOW_MS })
+  } else {
+    entry.count += 1
+  }
+}
 
 function response(
   body: unknown,
@@ -45,6 +73,15 @@ export default {
 
     if (request.headers.get('origin') !== url.origin) {
       return response({ error: 'Invalid request origin.' }, 403)
+    }
+
+    const clientIp = getClientIp(request)
+    if (isRateLimited(clientIp)) {
+      return response(
+        { error: 'Too many failed attempts. Please wait a few minutes.' },
+        429,
+        { 'Retry-After': '600' },
+      )
     }
 
     const password = process.env.ADMIN_PASSWORD
@@ -93,17 +130,22 @@ export default {
       .digest()
 
     if (!timingSafeEqual(submitted, expected)) {
+      recordFailure(clientIp)
+      await new Promise((resolve) => setTimeout(resolve, 250))
       return response({ error: 'Incorrect password.' }, 401)
     }
 
+    attempts.delete(clientIp)
+
     const payload = Buffer.from(
       JSON.stringify({
+        scope: 'admin',
         exp: Math.floor(Date.now() / 1000) + SESSION_DURATION,
       }),
     ).toString('base64url')
 
     const signature = createHmac('sha256', secret)
-      .update(payload)
+      .update(`admin-v1:${payload}`)
       .digest('base64url')
 
     const token = `${payload}.${signature}`
