@@ -9,6 +9,7 @@ import type {
 import { createAmbientSynth, type AmbientPlayer } from '../lib/ambientSynth'
 import { resolveVideoEmbed, toSpotifyEmbedUrl } from '../lib/mediaEmbeds'
 import PortableBlogBody from './PortableBlogBody'
+import RetroMusicPlayer from './RetroMusicPlayer'
 
 type UniverseTab =
   | 'all'
@@ -277,9 +278,11 @@ function BlogReaderModal({
 
 export default function PersonalUniverse({
   data,
+  autoStartMusic = false,
   onLockGate,
 }: {
   data: PersonalParadigmData
+  autoStartMusic?: boolean
   onLockGate?: () => void
 }) {
   const [activeTab, setActiveTab] = useState<UniverseTab>('all')
@@ -526,7 +529,7 @@ export default function PersonalUniverse({
                       <iframe
                         src={embedUrl}
                         title={`${item.title} Spotify player`}
-                        height="152"
+                        height={item.kind === 'playlist' ? 352 : 152}
                         allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
                         loading="lazy"
                         className="mt-5 w-full rounded-xl border border-white/10"
@@ -825,6 +828,13 @@ export default function PersonalUniverse({
           </button>
         ))}
       </nav>
+
+      {/* Retro Cassette Mini-Player */}
+      <RetroMusicPlayer
+        spotifyItems={data.spotify}
+        fallbackPlaylistUrl={data.settings.spotifyProfileUrl}
+        autoStart={autoStartMusic}
+      />
 
       {activeMoment && (
         <MediaModal

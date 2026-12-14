@@ -8,6 +8,7 @@ import PersonalUniverse from './PersonalUniverse'
 export default function PersonalSpace() {
   const { data, loading } = usePersonalParadigm()
   const [authorized, setAuthorized] = useState(false)
+  const [enteredViaClick, setEnteredViaClick] = useState(false)
   const [serverHasPasskey, setServerHasPasskey] = useState(false)
   const [authChecked, setAuthChecked] = useState(false)
 
@@ -47,11 +48,13 @@ export default function PersonalSpace() {
 
   function handleUnlock() {
     unlockSecret('vault')
+    setEnteredViaClick(true)
     setAuthorized(true)
   }
 
   function handleReturnToGate() {
     setAuthorized(false)
+    setEnteredViaClick(false)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -66,7 +69,11 @@ export default function PersonalSpace() {
           </p>
         </main>
       ) : authorized ? (
-        <PersonalUniverse data={data} onLockGate={handleReturnToGate} />
+        <PersonalUniverse
+          data={data}
+          autoStartMusic={enteredViaClick}
+          onLockGate={handleReturnToGate}
+        />
       ) : (
         <PersonalGate
           settings={data.settings}
