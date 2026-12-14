@@ -14,7 +14,7 @@ export interface InterestItem {
 
 export const personalVaultData = {
   codename: 'CATALYZED // HONEY',
-  headline: 'OFF THE RECORD.',
+  headline: 'OFF THE RECORD',
   subtitle:
     'The unedited mental tabs — late-night music loops, mathematical rabbit holes, and pure unfiltered randomness.',
   musicParadigm: {
