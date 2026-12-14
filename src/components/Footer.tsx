@@ -1,4 +1,6 @@
+import { useRef } from 'react'
 import { usePortfolioProfile } from '../hooks/usePortfolioData'
+import { openVault } from '../lib/portfolioState'
 
 const navLinks = [
   { label: 'Home', href: '#home' },
@@ -14,6 +16,23 @@ const navLinks = [
 export default function Footer() {
   const profile = usePortfolioProfile()
   const year = new Date().getFullYear()
+  const secretTapCount = useRef(0)
+  const secretTapTimer = useRef<number | undefined>(undefined)
+
+  function handleSecretTrigger() {
+    secretTapCount.current += 1
+    if (secretTapTimer.current) {
+      window.clearTimeout(secretTapTimer.current)
+    }
+    if (secretTapCount.current >= 3) {
+      secretTapCount.current = 0
+      openVault()
+      return
+    }
+    secretTapTimer.current = window.setTimeout(() => {
+      secretTapCount.current = 0
+    }, 900)
+  }
 
   const professionalLinks = [
     profile.email.trim()
@@ -94,7 +113,14 @@ export default function Footer() {
             © {year} {profile.fullName}
           </p>
           <p className="text-[10px] uppercase tracking-[0.28em] text-white/30">
-            Mathematics × Technology × Intelligence
+            Mathematics{' '}
+            <span
+              onClick={handleSecretTrigger}
+              className="select-none"
+            >
+              ×
+            </span>{' '}
+            Technology × Intelligence
           </p>
         </div>
       </div>

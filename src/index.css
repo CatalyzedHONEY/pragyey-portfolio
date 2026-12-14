@@ -76,6 +76,22 @@ img {
   overflow: clip;
 }
 
+html[data-blueprint="true"] {
+  --color-accent: #d6ad54;
+  background-image:
+    linear-gradient(rgba(214, 173, 84, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(214, 173, 84, 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+html[data-blueprint="true"] section,
+html[data-blueprint="true"] article,
+html[data-blueprint="true"] header,
+html[data-blueprint="true"] footer {
+  outline: 1px dashed rgba(214, 173, 84, 0.2);
+  outline-offset: -4px;
+}
+
 .display-font {
   font-family: var(--font-display);
   text-transform: uppercase;

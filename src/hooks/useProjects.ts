@@ -31,11 +31,17 @@ function mapProject(item: SanityProject): Project | null {
     .map((tech) => tech.trim())
     .filter(Boolean)
 
+  const coverImage = safeImageUrl(item.coverImage, 1200) || ''
+  const screenshots = (item.screenshots ?? [])
+    .map((img) => safeImageUrl(img, 1400))
+    .filter((url): url is string => Boolean(url))
+
   return {
     id: item._id,
     title,
     description: extractDescription(item),
-    coverImage: safeImageUrl(item.coverImage, 1200) || '',
+    coverImage,
+    screenshots,
     technologies,
     github: safeHttpUrl(item.githubUrl) ?? '',
     liveDemo: safeHttpUrl(item.liveDemoUrl) ?? '',

@@ -28,7 +28,7 @@ const defaultProfile: PortfolioProfileData = {
   role: fallbackProfile.role,
   tagline: fallbackProfile.tagline,
   introduction: fallbackProfile.introduction,
-  portrait: fallbackProfile.portrait,
+  portrait: '',
   email: fallbackProfile.email,
   github: fallbackProfile.github,
   linkedin: fallbackProfile.linkedin,
@@ -41,7 +41,12 @@ function mapProfile(
   data: SanityProfile | null,
   previous: PortfolioProfileData,
 ): PortfolioProfileData {
-  if (!data) return previous
+  if (!data) {
+    return {
+      ...previous,
+      portrait: fallbackProfile.portrait,
+    }
+  }
 
   const fullName = data.fullName?.trim() || previous.fullName
   const nameParts = fullName.split(/\s+/).filter(Boolean)
@@ -53,7 +58,7 @@ function mapProfile(
     role: data.role?.trim() || previous.role,
     tagline: data.tagline?.trim() || previous.tagline,
     introduction: data.bio?.trim() || previous.introduction,
-    portrait: safeImageUrl(data.portrait, 900) || previous.portrait,
+    portrait: safeImageUrl(data.portrait, 900) || fallbackProfile.portrait,
     email: data.email?.trim() ?? previous.email,
     github: safeHttpUrl(data.github) ?? '',
     linkedin: safeHttpUrl(data.linkedin) ?? '',
@@ -88,6 +93,8 @@ function loadProfileOnce() {
     })
     .catch((error) => {
       console.error('Unable to load Sanity profile:', error)
+      cachedProfile = { ...defaultProfile, portrait: fallbackProfile.portrait }
+      listeners.forEach((listener) => listener())
       inflight = null
     })
 }

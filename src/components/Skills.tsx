@@ -1,12 +1,22 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { useSkills } from '../hooks/useSkills'
 import { useSectionReveal } from '../hooks/useSectionReveal'
 
 export default function Skills() {
   const rootRef = useRef<HTMLElement>(null)
   const { skills, settled } = useSkills()
+  const [selectedCategory, setSelectedCategory] = useState<string>('All')
 
   useSectionReveal(rootRef, settled ? skills.length + 1 : 0)
+
+  const categories = ['All', ...skills.map((group) => group.category)]
+  const activeCategory = categories.includes(selectedCategory)
+    ? selectedCategory
+    : 'All'
+  const visibleGroups =
+    activeCategory === 'All'
+      ? skills
+      : skills.filter((group) => group.category === activeCategory)
 
   return (
     <section
@@ -22,16 +32,37 @@ export default function Skills() {
           <div className="h-px flex-1 bg-white/15" />
         </div>
 
-        <div className="mb-16" data-reveal="heading">
-          <p className="editorial-font text-3xl italic text-white/50">
-            {settled && skills.length === 0
-              ? 'Tools in progress.'
-              : 'Craft & fluency.'}
-          </p>
-          <h2 className="display-font mt-5 text-6xl leading-[0.95] md:text-8xl">
-            CAPABILITIES
-            <span className="text-[#e5232d]">.</span>
-          </h2>
+        <div className="mb-12 flex flex-wrap items-end justify-between gap-6" data-reveal="heading">
+          <div>
+            <p className="editorial-font text-3xl italic text-white/50">
+              {settled && skills.length === 0
+                ? 'Tools in progress.'
+                : 'Craft & fluency.'}
+            </p>
+            <h2 className="display-font mt-5 text-6xl leading-[0.95] md:text-8xl">
+              CAPABILITIES
+              <span className="text-[#e5232d]">.</span>
+            </h2>
+          </div>
+
+          {skills.length > 1 && (
+            <div className="flex flex-wrap gap-2">
+              {categories.map((category) => (
+                <button
+                  key={category}
+                  type="button"
+                  onClick={() => setSelectedCategory(category)}
+                  className={`border px-3.5 py-2 font-mono text-[10px] uppercase tracking-[0.18em] transition ${
+                    activeCategory === category
+                      ? 'border-[#e5232d] bg-[#e5232d]/15 text-white'
+                      : 'border-white/15 text-white/50 hover:border-white/35 hover:text-white'
+                  }`}
+                >
+                  {category}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {settled && skills.length === 0 ? (
@@ -55,7 +86,7 @@ export default function Skills() {
           </div>
         ) : (
           <div data-reveal-stagger className="grid gap-12 md:grid-cols-2">
-            {skills.map((group) => (
+            {visibleGroups.map((group) => (
               <div
                 key={group.category}
                 data-reveal="item"
@@ -67,10 +98,15 @@ export default function Skills() {
                 <ul className="mt-6 space-y-3">
                   {group.skills.map((skill) => (
                     <li
-                      key={skill}
-                      className="border-b border-white/10 pb-3 text-sm text-white/80"
+                      key={skill.name}
+                      className="flex items-center justify-between gap-4 border-b border-white/10 pb-3 text-sm text-white/80"
                     >
-                      {skill}
+                      <span>{skill.name}</span>
+                      {skill.proficiency && (
+                        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/35">
+                          {skill.proficiency}
+                        </span>
+                      )}
                     </li>
                   ))}
                 </ul>

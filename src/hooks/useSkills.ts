@@ -35,15 +35,16 @@ export function useSkills() {
 
           const category = formatCategoryLabel(skill.category)
           const existing = result.find((item) => item.category === category)
+          const proficiency = skill.proficiency?.trim() || undefined
 
           if (existing) {
-            if (!existing.skills.includes(name)) {
-              existing.skills.push(name)
+            if (!existing.skills.some((entry) => entry.name === name)) {
+              existing.skills.push({ name, proficiency })
             }
           } else {
             result.push({
               category,
-              skills: [name],
+              skills: [{ name, proficiency }],
             })
           }
 

@@ -28,7 +28,7 @@ export default function About() {
             <h2 className="display-font mt-5 text-6xl leading-[0.95] md:text-8xl">
               THINK
               <br />
-              DIFFERENT.
+              DIFFERENT
               <span className="text-[#e5232d]">.</span>
             </h2>
           </div>

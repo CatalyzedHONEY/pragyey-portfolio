@@ -4,6 +4,7 @@ export interface Project {
   description: string
   status: string
   coverImage: string
+  screenshots: string[]
   technologies: string[]
   github: string
   liveDemo: string
@@ -17,6 +18,7 @@ export const projects: Project[] = [
       'Multi-tenant clinic management and queue-management SaaS concept/project.',
     status: 'Status to be verified.',
     coverImage: '/images/projects/clinic-os.png',
+    screenshots: [],
     technologies: [],
     github: '',
     liveDemo: '',
@@ -28,6 +30,7 @@ export const projects: Project[] = [
       'AI-based subsurface ocean temperature reconstruction project associated with broader AI water intelligence work.',
     status: 'Status to be verified.',
     coverImage: '/images/projects/ai-ocean-temperature-reconstruction.png',
+    screenshots: [],
     technologies: [],
     github: '',
     liveDemo: '',
@@ -39,6 +42,7 @@ export const projects: Project[] = [
       'Gym engagement and growth platform involving QR-based attendance, streaks and member engagement.',
     status: 'Status to be verified.',
     coverImage: '/images/projects/gym-growth-saas.png',
+    screenshots: [],
     technologies: [],
     github: '',
     liveDemo: '',

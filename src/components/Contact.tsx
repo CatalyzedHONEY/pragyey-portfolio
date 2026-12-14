@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { usePortfolioProfile } from '../hooks/usePortfolioData'
 import { useSectionReveal } from '../hooks/useSectionReveal'
+import { showToast } from '../lib/portfolioState'
 
 export default function Contact() {
   const rootRef = useRef<HTMLElement>(null)
@@ -58,12 +59,24 @@ export default function Contact() {
                 Professional email
               </p>
               {email ? (
-                <a
-                  href={`mailto:${email}`}
-                  className="mt-4 block text-lg text-white/90 transition duration-300 hover:text-[#e5232d]"
-                >
-                  {email}
-                </a>
+                <div className="mt-4 flex flex-wrap items-center gap-4">
+                  <a
+                    href={`mailto:${email}`}
+                    className="block text-lg text-white/90 transition duration-300 hover:text-[#e5232d]"
+                  >
+                    {email}
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void navigator.clipboard?.writeText(email)
+                      showToast(`Copied ${email}`)
+                    }}
+                    className="border border-white/15 px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-white/60 transition hover:border-[#e5232d] hover:text-white"
+                  >
+                    Copy
+                  </button>
+                </div>
               ) : (
                 <p className="editorial-font mt-4 text-xl italic text-white/45">
                   Email to be added

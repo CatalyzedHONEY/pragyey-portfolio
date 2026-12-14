@@ -1,5 +1,6 @@
 
 import { useState } from 'react'
+import { setCommandOpen, toggleBlueprint } from '../lib/portfolioState'
 
 const links = [
   { label: 'About', href: '#about' },
@@ -17,6 +18,13 @@ const navLinkClass =
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
 
+  function handleDotClick(event: React.MouseEvent<HTMLSpanElement>) {
+    if (event.detail === 3) {
+      event.preventDefault()
+      toggleBlueprint()
+    }
+  }
+
   return (
     <header className="fixed top-0 z-50 w-full border-b border-white/10 bg-[#090909]/90 backdrop-blur-md">
       <nav className="container flex h-20 items-center justify-between">
@@ -24,7 +32,13 @@ export default function Navbar() {
           href="#home"
           className="display-font text-2xl tracking-wide transition-opacity duration-300 hover:opacity-80"
         >
-          PKG<span className="text-[#e5232d]">.</span>
+          PKG
+          <span
+            onClick={handleDotClick}
+            className="text-[#e5232d]"
+          >
+            .
+          </span>
         </a>
 
         <div className="hidden items-center gap-5 lg:flex xl:gap-8">
@@ -33,17 +47,37 @@ export default function Navbar() {
               {link.label}
             </a>
           ))}
+
+          <button
+            type="button"
+            onClick={() => setCommandOpen(true)}
+            aria-label="Open command palette"
+            className="border border-white/15 px-2.5 py-1 font-mono text-[10px] tracking-[0.16em] text-white/55 transition hover:border-[#e5232d] hover:text-white"
+          >
+            ⌘K
+          </button>
         </div>
 
-        <button
-          type="button"
-          aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen(!menuOpen)}
-          className="text-xs uppercase tracking-widest transition-colors duration-300 hover:text-[#e5232d] lg:hidden"
-        >
-          {menuOpen ? 'Close −' : 'Menu +'}
-        </button>
+        <div className="flex items-center gap-4 lg:hidden">
+          <button
+            type="button"
+            onClick={() => setCommandOpen(true)}
+            aria-label="Open command palette"
+            className="border border-white/15 px-2.5 py-1 font-mono text-[10px] tracking-[0.16em] text-white/60 transition hover:border-[#e5232d] hover:text-white"
+          >
+            ⌘K
+          </button>
+
+          <button
+            type="button"
+            aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen(!menuOpen)}
+            className="text-xs uppercase tracking-widest transition-colors duration-300 hover:text-[#e5232d]"
+          >
+            {menuOpen ? 'Close −' : 'Menu +'}
+          </button>
+        </div>
       </nav>
 
       {menuOpen && (
