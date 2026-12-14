@@ -1,6 +1,5 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { usePortfolioProfile } from '../hooks/usePortfolioData'
 import { gsap } from '../lib/gsap'
 import {
@@ -245,14 +244,6 @@ export default function Hero() {
             >
               Contact Me
             </a>
-
-            <Link
-              data-hero="cta"
-              to="/personal"
-              className="border border-[#d6ad54]/40 bg-[#d6ad54]/5 px-6 py-4 font-mono text-xs uppercase tracking-widest text-[#d6ad54] transition hover:border-[#d6ad54] hover:bg-[#d6ad54] hover:text-black"
-            >
-              ✦ Alter Ego
-            </Link>
           </div>
 
           {/* Minimal interactive math field switcher */}
