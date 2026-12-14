@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { Link } from 'react-router-dom'
 import { usePortfolioProfile } from '../hooks/usePortfolioData'
 import { openVault } from '../lib/portfolioState'
 
@@ -77,6 +78,14 @@ export default function Footer() {
                   </a>
                 </li>
               ))}
+              <li>
+                <Link
+                  to="/personal"
+                  className="font-mono text-xs uppercase tracking-widest text-[#d6ad54] transition hover:text-white"
+                >
+                  ✦ Personal Paradigm
+                </Link>
+              </li>
             </ul>
           </div>
 

@@ -204,6 +204,16 @@ export default function CommandPalette() {
         run: () => switchField('off'),
       },
       {
+        id: 'personal',
+        label: '✦ Enter Personal Paradigm (Alter Ego)',
+        hint: '/personal',
+        keywords: 'personal spotify movies gym blogs photos alter ego secret',
+        run: () => {
+          setCommandOpen(false)
+          navigate('/personal')
+        },
+      },
+      {
         id: 'lab',
         label: 'Open M&C Algorithm & Chaos Lab',
         hint: '/lab',

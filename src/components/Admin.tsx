@@ -42,6 +42,44 @@ const sections = [
   },
 ]
 
+const personalSections = [
+  {
+    name: 'Paradigm & Gate',
+    description: 'Alter ego headline, mood, and permission message',
+    type: 'personalSettings',
+  },
+  {
+    name: 'Spotify Stuff',
+    description: 'Tracks, playlists, albums, and audio notes',
+    type: 'spotifyItem',
+  },
+  {
+    name: 'Movies Watched',
+    description: 'Cinema log, posters, ratings, and quotes',
+    type: 'movieEntry',
+  },
+  {
+    name: 'Photos & Videos',
+    description: 'Random camera roll frames and video clips',
+    type: 'mediaMoment',
+  },
+  {
+    name: 'Gym Journey',
+    description: 'Training splits, PR metrics, and progress',
+    type: 'gymEntry',
+  },
+  {
+    name: 'Personal Blogs',
+    description: 'Essays, stories, and late-night writing',
+    type: 'blogPost',
+  },
+  {
+    name: 'Interests',
+    description: 'Curiosities, aesthetics, and rabbit holes',
+    type: 'personalInterest',
+  },
+]
+
 export default function Admin() {
   const [profile, setProfile] = useState<SanityProfile | null>(null)
   const [loading, setLoading] = useState(true)
@@ -108,6 +146,13 @@ export default function Admin() {
               className="border border-white/20 px-5 py-3 text-xs uppercase tracking-widest transition hover:border-[#e5232d]"
             >
               View portfolio ↗
+            </Link>
+
+            <Link
+              to="/personal"
+              className="border border-[#d6ad54]/40 px-5 py-3 text-xs uppercase tracking-widest text-[#d6ad54] transition hover:border-[#d6ad54] hover:bg-[#d6ad54] hover:text-black"
+            >
+              Personal Paradigm ✦
             </Link>
 
             <a
@@ -289,6 +334,47 @@ export default function Admin() {
 
                 <p className="mt-7 text-xs uppercase tracking-widest text-[#e5232d]">
                   Manage {section.name} ↗
+                </p>
+              </a>
+            ))}
+          </div>
+        </section>
+
+        {/* Personal Paradigm modules */}
+        <section className="mt-14">
+          <div className="mb-6">
+            <p className="text-xs tracking-[0.25em] text-[#8b5cf6]">
+              PERSONAL PARADIGM // ALTER EGO
+            </p>
+
+            <h2 className="mt-3 text-2xl">
+              Spotify, cinema, gym, media &amp; blogs
+            </h2>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {personalSections.map((section, index) => (
+              <a
+                key={section.type}
+                href={`${studioUrl}/structure/${section.type}`}
+                target="_blank"
+                rel="noreferrer"
+                className="group border border-white/10 bg-white/[0.02] p-7 transition hover:border-[#8b5cf6]/70 hover:bg-white/[0.04]"
+              >
+                <p className="text-xs tracking-widest text-[#8b5cf6]">
+                  {String(index + 7).padStart(2, '0')}
+                </p>
+
+                <h3 className="mt-8 text-xl font-semibold">
+                  {section.name}
+                </h3>
+
+                <p className="mt-3 text-sm text-white/45">
+                  {section.description}
+                </p>
+
+                <p className="mt-7 text-xs uppercase tracking-widest text-[#d6ad54]">
+                  Edit {section.name} ↗
                 </p>
               </a>
             ))}

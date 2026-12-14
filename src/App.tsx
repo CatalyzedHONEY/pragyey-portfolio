@@ -1,6 +1,6 @@
 
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
-import { lazy, Suspense } from 'react'
+import { BrowserRouter, Routes, Route, useNavigate } from 'react-router-dom'
+import { lazy, Suspense, useEffect } from 'react'
 
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
@@ -14,12 +14,26 @@ import Contact from './components/Contact'
 import Footer from './components/Footer'
 import AmbientEffects from './components/AmbientEffects'
 import CommandPalette from './components/CommandPalette'
-import PersonalVault from './components/PersonalVault'
 import ScrollSpine from './components/ScrollSpine'
+import { closeVault, usePortfolioInteractive } from './lib/portfolioState'
 
 const Admin = lazy(() => import('./components/Admin'))
 const AdminLogin = lazy(() => import('./components/AdminLogin'))
 const Lab = lazy(() => import('./components/Lab'))
+const PersonalSpace = lazy(() => import('./components/PersonalSpace'))
+
+function VaultRouterBridge() {
+  const { vaultOpen } = usePortfolioInteractive()
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    if (!vaultOpen) return
+    closeVault()
+    navigate('/personal')
+  }, [vaultOpen, navigate])
+
+  return null
+}
 
 function Portfolio() {
   return (
@@ -56,12 +70,13 @@ export default function App() {
     <BrowserRouter>
       <AmbientEffects />
       <CommandPalette />
-      <PersonalVault />
+      <VaultRouterBridge />
       <Suspense fallback={<RouteLoading />}>
         <Routes>
           <Route path="/" element={<Portfolio />} />
+          <Route path="/personal" element={<PersonalSpace />} />
+          <Route path="/honey" element={<PersonalSpace />} />
           <Route path="/lab" element={<Lab />} />
-          <Route path="/honey" element={<PersonalVault standalone />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="/admin-login" element={<AdminLogin />} />
         </Routes>

@@ -1,5 +1,6 @@
 
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { setCommandOpen, toggleBlueprint } from '../lib/portfolioState'
 
 const links = [
@@ -48,6 +49,13 @@ export default function Navbar() {
             </a>
           ))}
 
+          <Link
+            to="/personal"
+            className="border border-[#d6ad54]/45 bg-[#d6ad54]/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-[#d6ad54] transition hover:border-[#d6ad54] hover:bg-[#d6ad54] hover:text-black"
+          >
+            ✦ Personal
+          </Link>
+
           <button
             type="button"
             onClick={() => setCommandOpen(true)}
@@ -58,7 +66,14 @@ export default function Navbar() {
           </button>
         </div>
 
-        <div className="flex items-center gap-4 lg:hidden">
+        <div className="flex items-center gap-3 lg:hidden">
+          <Link
+            to="/personal"
+            className="border border-[#d6ad54]/45 bg-[#d6ad54]/10 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#d6ad54]"
+          >
+            ✦ Personal
+          </Link>
+
           <button
             type="button"
             onClick={() => setCommandOpen(true)}
@@ -92,6 +107,13 @@ export default function Navbar() {
               {link.label}
             </a>
           ))}
+          <Link
+            to="/personal"
+            onClick={() => setMenuOpen(false)}
+            className="block py-4 font-mono text-xs uppercase tracking-widest text-[#d6ad54]"
+          >
+            ✦ Personal Paradigm (Off-Record)
+          </Link>
         </div>
       )}
     </header>

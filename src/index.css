@@ -101,6 +101,23 @@ html[data-blueprint="true"] footer {
   font-family: var(--font-editorial);
 }
 
+.artist-display {
+  font-family: 'Syne', var(--font-body), sans-serif;
+}
+
+@keyframes marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  animation: marquee 28s linear infinite;
+}
+
 .container {
   width: min(1440px, calc(100% - 80px));
   margin-inline: auto;
